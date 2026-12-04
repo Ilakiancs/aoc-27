@@ -19,3 +19,10 @@ for b in codes:
         p += 1
     tot += p
 print(tot)
+
+# part 2 - its all one barcode
+big = "".join(codes)
+p = 1
+while not fits(big, p):
+    p += 1
+print(p)

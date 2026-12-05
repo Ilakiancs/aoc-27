@@ -24,3 +24,16 @@ for _ in range(3):
     cur = {press(x, b) for x in cur for b in btns}
     seen |= cur
 print(sum(seen))
+
+# part 2 - keep going, screen only fits 4 digits
+seen = {0}
+todo = [0]
+while todo:
+    x = todo.pop()
+    for b in btns:
+        y = press(x, b)
+        if y > 9999 or y in seen:
+            continue
+        seen.add(y)
+        todo.append(y)
+print(sum(seen))

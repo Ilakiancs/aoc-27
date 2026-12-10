@@ -64,3 +64,47 @@ for reg in regions:
     best = assign(a)
     ans *= best
 print(ans)
+
+# part 2 - every bot is walled off in its own little maze with one shelter,
+# so no collisions. a* over all positions at once, h = furthest bot from home
+ans = 1
+for reg in regions:
+    g = reg.split("\n")
+    bots = [(r, c) for r, row in enumerate(g) for c, ch in enumerate(row) if ch == "@"]
+    T, D = [], []
+    for b in bots:
+        d = bfs(g, b)
+        cells = list(d)
+        idx = {p: i for i, p in enumerate(cells)}
+        mv = []
+        for r, c in cells:
+            mv.append([idx.get(n, idx[r, c]) for n in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1))])
+        s = next(p for p in cells if g[p[0]][p[1]] == "S")
+        ds = bfs(g, s)
+        T.append(mv)
+        D.append([ds[p] for p in cells])
+    n = len(bots)
+    h = lambda s: max(D[i][s[i]] for i in range(n))
+    st = tuple(0 for _ in bots)
+    seen = {st: 0}
+    f0 = h(st)
+    q = {f0: [st]}
+    best = None
+    while best is None:
+        for s in q.pop(f0, []):
+            k = seen[s]
+            if k + h(s) != f0:
+                continue
+            if h(s) == 0:
+                best = k
+                break
+            for m in range(4):
+                ns = tuple(T[i][s[i]][m] for i in range(n))
+                if ns not in seen or seen[ns] > k + 1:
+                    seen[ns] = k + 1
+                    q.setdefault(k + 1 + h(ns), []).append(ns)
+        else:
+            if f0 not in q:
+                f0 += 1
+    ans *= best
+print(ans)
